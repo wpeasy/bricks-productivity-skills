@@ -39,11 +39,12 @@ assume which applies.
 
 | skill | covers |
 |---|---|
-| [`brxprod`](skills/brxprod/SKILL.md) | delegating to Bricks; reading the site's own design instructions and following them; identifying which token framework a site runs; BRXProd rails, corner and utility classes; painting panels with the Surface classes and re-theming a site (e.g. to dark) through the Surface colours, page included; the managed Style Guide page; verifying front-end markup inside nestable elements; storing snippets; reading and changing the prompts the plugin's AI Completion uses |
+| [`brxprod`](skills/brxprod/SKILL.md) | delegating to Bricks; reading the site's own design instructions and following them; identifying which token framework a site runs; BRXProd rails, corner and utility classes; painting panels with the Surface classes and re-theming a site (e.g. to dark) through the Surface colours, page included; setting brand colours; filing new classes under AI or Utilities; Unsplash photos; the managed Style Guide page; verifying front-end markup inside nestable elements; storing, reading and fixing snippets; reading and changing the prompts the plugin's AI Completion uses |
+| [`brxprod-gsap`](skills/brxprod-gsap/SKILL.md) | the plugin's effects — GSAP animation and shader backgrounds: finding, installing, applying, tuning, updating and removing them |
 | [`brxprod-notes`](skills/brxprod-notes/SKILL.md) | builder notes — reading, adding, editing, ticking off and deleting them at site, page, element or personal scope, and managing note groups |
 | [`brxprod-feedback`](skills/brxprod-feedback/SKILL.md) | the client-feedback desk — triaging what clients left on the live site: status, assignment, replies (client-visible or internal), draft sharing and page approval, review rounds, contributors and invites |
 
-**Why three and not one.** Notes and client feedback are the parts of this
+**Why four and not one.** Effects, notes and client feedback are the parts of this
 plugin that Bricks has no equivalent for, so they need none of the "defer to
 Bricks' own abilities" material that dominates the first file — which makes each
 genuinely self-contained rather than a slice with ragged edges. Notes and
@@ -66,20 +67,21 @@ cp -r bricks-productivity-skills/skills/* ~/.claude/skills/
 
 Take just one if that is all you need — they do not depend on each other.
 
-Or read either `SKILL.md` directly and paste the parts you need — they are
+Or read any `SKILL.md` directly and paste the parts you need — they are
 written to be useful that way too.
 
 ## Requirements
 
-Both skills assume the site can actually reach the abilities:
+The skills assume the site can actually reach the abilities:
 
 - **WordPress 6.9+** — where the Abilities API landed in core. On older
   WordPress the plugin registers nothing.
-- **Bricks Productivity**, with **Settings → AI Tools → WordPress Abilities**
-  turned on. It ships **off**, and each group under it (reads, snippet
-  install, snippet create, AI prompt edits, Surface edits, notes, feedback) is its own switch.
-  Reads are on by default; every other group has to be enabled deliberately,
-  and notes and feedback need Pro.
+- **Bricks Productivity**, with **Settings → AI Settings → WordPress Abilities**
+  turned on (the tab is **AI Tools** before 1.5.9). It ships **off**, and each group
+  under it (reads, snippet install, snippet create, AI prompt edits, Surface edits,
+  Unsplash photos, effects, notes, feedback) is its own switch. Reads are on by
+  default; every other group has to be enabled deliberately, and notes and feedback
+  need Pro. The skills describe plugin **1.5.13**; an older site lacks some abilities.
 - **Bricks 2.4+** for Bricks' own abilities, which the skill delegates to.
 
 If an ability a skill mentions is missing, its group is switched off. That is

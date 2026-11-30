@@ -1,6 +1,6 @@
 ---
 name: brxprod
-description: House standards for building and styling on a Bricks site running the Bricks Productivity plugin (BRXProd). Use when writing CSS or applying classes on such a site, identifying which token framework it uses, applying BRXProd rails/corner/utility classes, painting panels with the Surface classes or re-theming a site (e.g. to dark) through the Surface colours, regenerating the a11y text colours after a palette change, working with the Style Guide page, deciding where JavaScript or PHP should live, installing snippets, adding GSAP animation effects (gsap.brxprod.com), or reading or changing the prompts the plugin's AI Completion uses (writing style, output language, global and page-specific instructions). Says what to delegate to Bricks' own abilities and what is genuinely this plugin's. For builder notes, use the brxprod-notes skill.
+description: House standards for building and styling on a Bricks site running the Bricks Productivity plugin (BRXProd). Use when writing CSS or applying classes on such a site, identifying which token framework it uses, applying BRXProd rails/corner/utility classes, painting panels with the Surface classes or re-theming a site (e.g. to dark) through the Surface colours, setting brand or palette colours, regenerating the a11y text colours after a palette change, choosing a class category, finding Unsplash photos, working with the Style Guide page, deciding where JavaScript or PHP should live, installing, reading or fixing snippets, adding animation, GSAP or shader effects (see brxprod-gsap), or reading or changing the prompts the plugin's AI Completion uses (writing style, output language, global and page-specific instructions). Says what to delegate to Bricks' own abilities and what is genuinely this plugin's. For builder notes, use the brxprod-notes skill.
 ---
 
 # Working on a BRXProd site
@@ -61,6 +61,9 @@ a second-hand account of it from anywhere, including this file:
 | design system overview | `bricks/get-design-context` |
 | render verification | `bricks/render-elements` |
 
+One shortcut sits on top of the colour row: for **brand or palette colours**, use
+`brxprod/set-brand-colors` (Rule 4). It calls Bricks' own colour abilities for you.
+
 Its save pipeline is journaled, idempotent and resumable, and it validates what
 you send. Hand-building content and pushing it some other way loses all of that.
 
@@ -82,37 +85,54 @@ Reach for BRXProd abilities only for these:
 | `brxprod/render-frontend-html` | render an element as the FRONT END outputs it — Bricks' own render runs in builder mode |
 | `brxprod/get-site-js` | read the site-wide custom scripts before proposing more |
 | `brxprod/create-snippet` | store JavaScript or PHP you wrote, as a draft snippet |
+| `brxprod/get-snippet`, `update-snippet` | read the BRXProd group's snippets, and fix a draft you wrote — see Rule 6 |
 | `brxprod/list-snippets`, `install-snippet` | install one of the plugin's own bundled snippets |
-| `brxprod/get-gsap-effects`, `install-gsap-effect` | find and install a GSAP effect from the gsap.brxprod.com library — see Rule 6 |
 | `brxprod/get-diagnostics` | server / WP / plugin diagnostics for support |
+| `brxprod/set-brand-colors` | set or add palette colours, their shades and the a11y text colours in one call — see Rule 4 |
 | `brxprod/regenerate-a11y-colors` | recompute the `--brxp-a11y-*-text` variables after the site's colours change — see Rule 4 |
 | `brxprod/get-ai-prompts` | the prompts the plugin's AI Completion sends: writing style, output language, global and page-specific instructions — see Rule 7 |
 | `brxprod/update-global-ai-prompts`, `update-page-ai-prompt` | change those prompts — see Rule 7 |
-| `brxprod/get-surfaces` | the four Surface colour sets, whether their text and links reach 4.5:1, and each Theme Style's page colours — see Rule 4 |
-| `brxprod/set-surfaces` | re-point a Surface's background, text or link colour site-wide — see Rule 4 |
+| `brxprod/get-surfaces` | the six Surface colour sets, whether their text and links reach 4.5:1, and each Theme Style's page colours — see Rule 4 |
+| `brxprod/set-surfaces` | re-point a Surface's background, text, link or link-hover colour site-wide — see Rule 4 |
+| `brxprod/find-unsplash-photo`, `import-unsplash-photo` | a photo from Unsplash when the media library has nothing suitable — see Rule 9 |
+| `brxprod/list-effects` and the effect abilities | GSAP animation and shader backgrounds — see the `brxprod-gsap` skill |
 
-Each group is behind its own switch in **Settings → AI Tools → WordPress
-Abilities**, all off by default except reads. `regenerate-a11y-colors` is in no
-group: it is there whenever the Abilities master switch is on (`get-context`
-lists it under `abilityGroups.ungrouped`), and it needs `manage_options`.
+Each group is behind its own switch in **Settings → AI Settings → WordPress
+Abilities** (plugin versions before 1.5.9 call the tab **AI Tools**). All are off
+by default except reads. Two abilities are in no group: `regenerate-a11y-colors`
+and `set-brand-colors` are there whenever the Abilities master switch is on
+(`get-context` lists them under `abilityGroups.ungrouped`), and both need
+`manage_options`.
 
 **If an ability you expect is missing, it is almost certainly switched off
 rather than broken** — an unregistered ability and a nonexistent one look
 identical from outside. `get-context` reports the group state: anything
 it lists under `abilityGroups.unavailable` is off, and it names the switch. Tell
 the user which one to turn on; do not work around it, and do not report a fault.
+An ability your plugin version predates is also simply absent: `set-brand-colors`,
+`get-snippet` and `update-snippet` arrived in 1.5.13.
 
-The common cases are `install-snippet`, `install-gsap-effect` (same group as `install-snippet`) and `create-snippet`, both off by
-default because they put runnable code on the site, and the two AI-prompt
-writes (**Edit AI prompts**), off by default because they change what every AI
-completion on the site is told, and `set-surfaces` (**Edit Surfaces**), off by
-default because it repaints every element using a Surface — and they are **separate
-switches**, because installing something the plugin vetted and storing
-something you just wrote are not the same risk. Notes is additionally Pro, so
-on a free licence its switch cannot help.
+| switch | what it allows |
+|---|---|
+| **Install code snippets**, **Create code snippets** | `install-snippet`; `create-snippet`, `get-snippet`, `update-snippet` — they put runnable code on the site |
+| **Edit AI prompts** | the two prompt writes — they change what every AI completion is told |
+| **Edit Surfaces** | `set-surfaces` — it repaints every element using a Surface |
+| **Unsplash photos** | the two photo abilities — they also need an Unsplash key in the Bricks settings |
+| **Effects** | every GSAP and shader ability — they publish JavaScript and change pages |
 
-There is no BRXProd ability that writes page content. That is not an oversight;
-use Bricks'.
+Installing something the plugin vetted and storing something you just wrote are
+not the same risk, so they are **separate switches**. Notes and client feedback
+have their own switches and are additionally Pro, so on a free licence the switch
+cannot help.
+
+There is no general BRXProd ability that writes page content. That is not an
+oversight; use Bricks'. The one deliberate exception is the effects set (GSAP and
+shaders), which puts what an effect needs on an element: Bricks cannot know that, so
+those abilities check it. See the `brxprod-gsap` skill.
+
+**Effects are a separate skill** — `brxprod-gsap`. Fifteen abilities sit behind the
+**Effects** switch: nine for GSAP animation and six for shaders and the combined list.
+Use them for any animation or animated background: never write GSAP by hand.
 
 **Builder notes are a separate skill** — `brxprod-notes`. Six more abilities sit
 behind it (`list-notes`, `create-note`, `update-note`, `delete-note`,
@@ -161,7 +181,7 @@ Installed by the plugin, under fixed, readable category ids:
 |---|---|
 | `brxp-layout-rails` | `brxp-rails`, `brxp-rail-content`, `brxp-rail-wide`, `brxp-rail-breakout`, `brxp-rail-layout`, `brxp-rail-full`, `brxp-gutter-x`, `brxp-gutter-left`, `brxp-gutter-right`, `brxp-has-bg-media`, `brxp-has-bg-media__media` |
 | `brxp-corners` | 16 classes — `brxp-outset-radius-{corner}-{horizontal\|vertical}` and `brxp-inverted-radius-{corner}-{horizontal\|vertical}` |
-| `brxp-utilities` | `brxp-line-clamp`, `brxp-line-clamp--2…6`, `brxp-list-none`, the zero-margin family (`brxp-m--0`, `brxp-mi--0`, `brxp-mb--0`, `brxp-mbs--0`, `brxp-mbe--0`, `brxp-mis--0`, `brxp-mie--0`) and its padding twin (`brxp-p--0`, `brxp-pi--0`, …), the form colour schemes `brxp-form--dark` / `brxp-form--light`, and the Surfaces `brxp-surface1`…`brxp-surface4` (1.3.6+) |
+| `brxp-utilities` | `brxp-line-clamp`, `brxp-line-clamp--2…6`, `brxp-list-none`, the zero-margin family (`brxp-m--0`, `brxp-mi--0`, `brxp-mb--0`, `brxp-mbs--0`, `brxp-mbe--0`, `brxp-mis--0`, `brxp-mie--0`) and its padding twin (`brxp-p--0`, `brxp-pi--0`, …), the form colour schemes `brxp-form--dark` / `brxp-form--light`, and the Surfaces `brxp-surface1`…`brxp-surface6` (1.3.6+; 5 and 6 from 1.3.8) |
 
 Variables live under the `brxp-layout` category ("Design Vars"): the rails
 (`--brxp-page-gutter`, `--brxp-layout-width`, `--brxp-content-width`,
@@ -202,22 +222,26 @@ Do not edit the class's own CSS (see below). Plugin 1.3.2 and later.
 
 **Paint a panel with a Surface class, never with a background plus a text
 colour.** `brxp-surface1` page / section, `brxp-surface2` raised card / panel,
-`brxp-surface3` inset well, `brxp-surface4` accent block. The class sets the
-background AND a readable text colour, makes headings inside follow it, colours
-links inside (Bricks buttons are left alone), and underlines links on surface 4.
-Inside one, use `var(--brxp-on-muted)` for captions and metadata and
-`var(--brxp-on-line)` for borders — never a fixed grey, which disappears on a
-dark Surface. A primary button on `brxp-surface4` is invisible (the Surface is
-the primary colour); use another style there.
+`brxp-surface3` inset well, `brxp-surface4` accent block, `brxp-surface5` primary
+block, `brxp-surface6` secondary block. The class sets the background AND a readable
+text colour, makes headings inside follow it, and colours links inside, including
+their hover colour (Bricks buttons are left alone). Underlining is left to the Theme
+Style: on surfaces 4, 5 and 6 the link colour is the text colour, so links there only
+stand out if the Theme Style underlines them. Inside one, use
+`var(--brxp-on-muted)` for captions and metadata and `var(--brxp-on-line)` for
+borders — never a fixed grey, which disappears on a dark Surface. A primary button
+on `brxp-surface4` or `brxp-surface5` is invisible, as is a secondary button on
+`brxp-surface6`; use another style there. Use only the Surfaces `get-context` and
+`get-surfaces` report: older sites have fewer.
 
 **Re-theme through the Surfaces, not element by element.** "Make the site
-dark" is a `brxprod/set-surfaces` call that re-points the twelve
-`--brxp-surface{1-4}-bg / -color / -link` variables — every element painted
+dark" is a `brxprod/set-surfaces` call that re-points the twenty-four
+`--brxp-surface{1-6}-bg / -color / -link / -link-hover` variables — every element painted
 with a Surface follows. Point values at the site's own tokens (`var(--…)`), give
 each `-color` the a11y text variable for its new `-bg`
 (`var(--brxp-a11y-<token>-text)`), and fix anything the response lists under
-`failing` (most often a `-link`) before reporting done. Read them first with
-`get-surfaces`. The plugin never overwrites a Surface once installed, so your
+`failing` (most often a `-link` or `-link-hover`) before reporting done. Read them
+first with `get-surfaces`. The plugin never overwrites a Surface once installed, so your
 values stick. If `get-surfaces` lists them as `missing`, the site predates them:
 creating or updating the Style Guide page in the builder installs both the
 variables and the classes.
@@ -249,6 +273,16 @@ These are locked, plugin-owned classes. Hand-edits to their CSS are replaced on
 the next install or Process run — if a rule needs changing, that is a plugin
 change, not a site change.
 
+**Set brand colours in one call.** `brxprod/set-brand-colors` takes `colors`, a list
+of `{name, value, shades}`: `primary`, `secondary` or a new name that says what it is
+(`french-red`). Each existing colour is updated and the shades it has are rebuilt
+(`shades: true` adds them to a colour with none), a missing one is created, and the
+a11y text variables are recalculated. No palette lookup is needed first. It needs
+`manage_options` and changes the colour everywhere it is used, so do it when the
+user asked for those colours. Doing the same with Bricks' colour abilities one at a
+time costs many more calls. After it, do not call `regenerate-a11y-colors` as well.
+It works through Bricks' abilities, so those must be switched on too.
+
 **The `--brxp-a11y-*-text` variables are generated, not authored.** Each one is
 the light or dark text colour that reads best on one palette colour or shade
 (`--brxp-a11y-primary-text`, `--brxp-a11y-primary-d-2-text`, …). Use them as the
@@ -268,6 +302,23 @@ updates the ones whose pick changed.
 - Report `created` and `updated` from the response. An `abp_cf_unresolved`
   error means Core Framework's colours have not synced to Bricks: ask the user
   to click Save changes in Core Framework, then run it again.
+
+### Class categories: file every class you create
+
+Put every global class you **create** in a category: `Utilities` for a utility class
+(a small single-purpose helper), `AI` for every other one, unless the user or the
+site's instructions name a different category. It lets the owner find, and clear
+out, the classes an assistant made.
+
+- **Never move a class that already existed.**
+- Classes this plugin installs (the `brxp-*` sets, effect classes) keep their own
+  categories.
+- Match the category by name, regardless of case, and pass its id when you create the
+  class. **Bricks has no ability that creates a class category**: if `AI` does not
+  exist and you have no other way to create it, ask the owner to add it once in the
+  Global Classes manager.
+- From plugin 1.5.13, `get-design-instructions` states this rule too, with the
+  category's id when it exists (`sections.classCategories`).
 
 ## Rule 5: the managed Style Guide page
 
@@ -299,7 +350,8 @@ Then:
 
 1. **`canCreateSnippet` true** → `brxprod/create-snippet` with
    `language: php | js | css | html`. It lands as a **draft** in the BRXProd
-   group.
+   group. To change it afterwards, use `update-snippet` (below): do not create
+   a second one.
 2. **Another manager installed** (WPCode, Code Snippets, WPCodeBox, Advanced
    Scripts…) → that is a perfectly good home. Write the code and hand it over
    for the user to add. Do not offer to install a different one.
@@ -311,6 +363,14 @@ Then:
 this plugin can write to directly, so code lands without a copy-paste step.
 That is convenience, not a judgement about the others.
 
+**Read before you write, and fix your own draft.** `brxprod/get-snippet` lists the
+BRXProd group's snippets (title, type, draft or published, whether you may change
+it), or with `file` returns one with its code: use it to troubleshoot before writing
+anything new. Snippets outside that group cannot be read. `brxprod/update-snippet`
+(`file`, `code`) replaces the code of a **draft that `create-snippet` wrote and
+nobody has edited since** (`editable: true`). A published snippet is refused: ask the
+user to set it back to Draft. It stays a draft.
+
 **Never activate a snippet, and never say you have.** `create-snippet` produces
 a draft and there is no ability that activates one. PHP runs on every request
 and a mistake takes the site down, so enabling it is the user's decision. Say
@@ -320,9 +380,9 @@ where it is and what it does.
 bundled snippets** by id, also as a draft in the BRXProd group. It cannot
 install arbitrary code — the source is read server-side.
 
-Both need `unfiltered_html` **and** `install_plugins` — the same pair Fluent
-Snippets demands of its own UI — and both groups are off by default. On
-single-site WordPress an Editor holds `unfiltered_html` without
+Installing, writing and reading snippets needs `unfiltered_html` **and**
+`install_plugins` — the same pair Fluent Snippets demands of its own UI — and both
+groups are off by default. On single-site WordPress an Editor holds `unfiltered_html` without
 `install_plugins`, so an Editor cannot write snippets through these abilities
 either.
 
@@ -330,40 +390,6 @@ either.
 marker fence in the user's field and splicing that fence is done in exactly one
 place, so nothing else can drift from it and clobber somebody's script. Read
 them with `brxprod/get-site-js`; to change them, hand the code over.
-
-## GSAP animation
-
-**Use the BRXProd GSAP effects library (gsap.brxprod.com); never write GSAP
-yourself and never paste library code into a generic snippet.** Both skip the
-named class, the per-effect init marker, the shared GSAP Loader and the plugin
-lines, so the result differs from an effect installed through the builder's
-own GSAP effects modal. The library is experimental, off by default per user,
-needs Fluent Snippets, and is a courtesy that BRXProd does not support. If an
-ability says it is switched off, tell the user to enable it (Settings,
-Features, GSAP Effects) and stop.
-
-Install an effect exactly as the modal does:
-
-1. `brxprod/get-gsap-effects` (filter by `category`: buttons, text, media,
-   svg), then again with the effect `id` for its target role, required inner
-   classes, options and claims. Check `claimConflicts` before stacking effects.
-2. `brxprod/install-gsap-effect`. It makes sure the loader is present and
-   published, switches on needed GSAP plugin lines and creates and publishes
-   the effect's own snippet. Idempotent. Never edit those snippets.
-3. With **Bricks' own abilities**, create the global class named exactly as the
-   install returned (`brxp-fx-<id lower case>`), in the category it returned
-   (`BRXProd Effects`), with the returned `css` as its custom CSS. The class is
-   the snippet's selector as well as its styling: do not rename or restyle it.
-4. Assign the class to the element and write any option the effect declares as
-   a custom attribute. Before adding a second effect to an element, compare the
-   two effects' `claims` against `claimConflicts` (a clash is a claim of one
-   listed against a claim of the other; by default a claim clashes with itself,
-   so two effects that both claim `transform` clash). **On a clash, stop and
-   ask the user. Never pick one yourself and never stack them silently.**
-5. Check it on the front end (`brxprod/render-frontend-html`) before saying it
-   works.
-
-Never fetch the library's code at runtime, and never load GSAP from elsewhere.
 
 ## Rule 7: the AI Completion prompts
 
@@ -414,3 +440,26 @@ corner classes are geometric.
 
 When you finish, say plainly what you did not see, and point at what most needs a
 human eye. Do not describe a page you have not viewed as looking good.
+
+## Rule 9: photos
+
+**Look in the site's media library first.** Only when it has nothing suitable:
+
+1. `brxprod/find-unsplash-photo` with `query` (a few plain English words), and
+   `orientation` when it matters. Searches count against a small hourly limit, so
+   search once with good words, not once per photo. A search that matches nothing is
+   retried with fewer words by itself.
+2. `brxprod/import-unsplash-photo` with the `id` of **only the photos you will use**.
+   It returns an attachment `id` and `url`: use them like any library image.
+
+Both need the **Unsplash API key in the Bricks settings** (Bricks → Settings → API
+keys), not in this plugin. If an answer says the key is missing or refused, or the
+hourly limit is used up, **tell the user exactly that** and carry on with library
+photos. Do not fetch images from anywhere else.
+
+**Credit the photographer.** The import writes "Photo by … on Unsplash" as the
+attachment's caption, and a Bricks Image element shows the caption unless its
+caption setting is `none`. A shown caption wraps the image in a `<figure>`, which
+breaks backgrounds and CSS written for the bare image. If you turn it off, keep a
+small visible credit near the photo: Unsplash asks for attribution.
+
