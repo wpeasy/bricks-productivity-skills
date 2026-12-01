@@ -55,6 +55,67 @@ This overrides any skill or example (Bricks' own included) that uses a Block. In
 HTML/CSS import, give boxes `brxe-div`, never `brxe-block`. Leave Blocks already on a
 page as they are unless asked to change them.
 
+## Components come first
+
+Before building something, check the site's Bricks components. Judge each by its
+**name and its contents** (the elements inside, its description and its
+properties). When one serves the same purpose as what you are about to build (a
+card, a button row, a title group, a call to action, a testimonial…), **place an
+instance of that component** instead of building new elements, whether or not
+the request mentions components.
+
+- `bricks/list-components` lists them and `bricks/get-component` shows what is in
+  one. When the name suggests one thing and the contents another, the contents
+  decide.
+- Put this use's text, links, images and options in the instance's properties.
+  Where the section has to position an instance, wrap it in a Div that carries
+  the section's element class.
+- To let each use show or hide a part, give the component a toggle property
+  linked to BOTH `_hideElementBuilder` and `_hideElementFrontend` of that element
+  (Bricks' two "Hide element" settings). Never use a class, CSS, Display or
+  Visibility for it. A toggle can drive only on/off settings.
+- `bricks/update-component` replaces the whole property list: never send only the
+  new properties.
+- Never edit or detach a component to suit one build: editing it changes every
+  page that uses it.
+- When a component has the right purpose but cannot hold what is needed (a part
+  or a property is missing), say so and ask whether to change the component or
+  build something separate.
+- When no component does the job, build it as below. Make a new component only
+  when asked. Leave what is already on a page as it is unless asked to change it.
+
+## Say what is true when you finish
+
+- If something will probably not work, say so BEFORE saving it, and ask. Do not
+  save it anyway to see.
+- Call a thing done, or "as you asked", only when you know it works. Otherwise say
+  exactly what is untested.
+- Add nothing that was not asked for, such as a backup class or a second way of
+  doing the same thing.
+
+## Code elements
+
+This overrides any wording elsewhere that says never to use a Bricks Code element
+for JavaScript.
+
+- When the person asks for a Code element, or for code inside an element or a
+  component, use a Code element. Do not swap it for a snippet. Otherwise
+  JavaScript goes in a code manager. Never write PHP into a Code element.
+- JavaScript: `executeCode: true` with the script in `javascriptCode` (CSS in
+  `cssCode`). It needs the person's `unfiltered_html` and Bricks "Execute code"
+  permissions.
+- Never include `parseDynamicData` or `useDynamicData`, not even as false, and
+  leave `code` (the PHP & HTML field) out. Bricks refuses these when an ability
+  writes the element, a component for example, even if the element is otherwise
+  empty. Only the person can set them, in the builder, and sign the code.
+- A dynamic data token such as `{prop.name}` is NOT replaced in the JavaScript or
+  CSS field. To give a script a value, put the token in a custom attribute
+  (`_attributes`) on an element and have the script read that attribute. In a
+  component, `name` is the property's `key`.
+- When code is refused, say which setting was refused. Never say the person's
+  account lacks a permission unless you were told it does. Ask before putting the
+  code anywhere else.
+
 ## Atomic groups
 
 Look for these in everything you build, whether or not the request mentions them,
@@ -67,8 +128,9 @@ and make each one a block of its own:
 - **Any other small group that belongs together**, such as a media object, an
   icon with its text, a meta row, a statistic or a price with its label.
 
-**Reuse first, create when needed.** Before making a group, look through the
-global classes the site already has. When one exists for the same kind of thing
+**Reuse first, create when needed.** A component that does the job comes first
+(above). Otherwise, before making a group, look through the global classes the
+site already has. When one exists for the same kind of thing
 (a group, a card, a nav item…), use its block, element and modifier names on the
 same parts. A different look is a new modifier on that block and a missing part is
 a new element of it, never a parallel block (a `hero-buttons` beside an existing
@@ -83,8 +145,9 @@ group. The names here are BEM: where the site's naming rules differ, name the
 groups by those rules. Leave what is already on a page as it is unless asked to
 change it.
 
-From plugin 1.5.23, `get-design-instructions` states this rule too
-(`sections.atomicGroups`).
+`get-design-instructions` also states the groups rule from plugin 1.5.23
+(`sections.atomicGroups`), and from 1.5.24 the three sections above it
+(`sections.components`, `sections.finishing`, `sections.codeElements`).
 
 ## Rule 1: use Bricks' own abilities and skills first
 
@@ -382,7 +445,8 @@ plugin's variant template. Edits to your own content on that page are safe.
 
 ## Rule 6: where code goes
 
-**Never put JavaScript or PHP in a Bricks Code element.** A Code element ties
+**Do not put code in a Bricks Code element unless the person asks for one**
+(JavaScript only, never PHP: see Code elements above). A Code element ties
 the script to one element on one page, runs wherever that element happens to be
 placed, and is invisible to anyone looking for the site's scripts.
 
