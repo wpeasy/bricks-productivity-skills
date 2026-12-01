@@ -62,8 +62,8 @@ need to be allowed to edit that post with Bricks.
 3. The `role` decides where the class goes:
    - `self` — on the button, heading or text itself.
    - `container` — on the wrapper; the effect animates what is **inside** it. The children must be
-     real elements (Blocks, cards, list items). **A container effect cannot work on bare Image
-     elements** — an `<img>` cannot hold the layer the effect adds. Wrap each image in a Block with
+     real elements (Divs, cards, list items). **A container effect cannot work on bare Image
+     elements** — an `<img>` cannot hold the layer the effect adds. Wrap each image in a Div with
      the **global class** `gsap-box` (create it as a Bricks global class if the site lacks it; never type it into the plain
      "CSS classes" box, which the editor does not show). `apply-gsap-effect` warns about both an empty container and bare images.
    - an effect may also name `requiredClasses` — an inner element with that class (for example

@@ -41,6 +41,51 @@ needing a Code element or custom CSS. A `custom_css_forbidden` error there is
 that policy working as intended: revise the source, and do not switch the
 policy to `allow` without asking the owner first.
 
+## Boxes are Divs, always
+
+When you build, every wrapper, column, row, grid, list, card, item and slide is the
+Bricks `div` element. **Never use the `block` element**, for any purpose: Bricks gives
+it its own flex column, width and breakpoint CSS, which fights the classes you write.
+
+A Div has no default styles, so set its layout in your own CSS: `display` (flex, grid or
+block), `flex-direction`, gap, columns, alignment, and `width: 100%` wherever it should
+fill its parent (a section centres its children).
+
+This overrides any skill or example (Bricks' own included) that uses a Block. In an
+HTML/CSS import, give boxes `brxe-div`, never `brxe-block`. Leave Blocks already on a
+page as they are unless asked to change them.
+
+## Atomic groups
+
+Look for these in everything you build, whether or not the request mentions them,
+and make each one a block of its own:
+
+- **Title group:** a heading with its eyebrow, lead or subtitle (`title-group`,
+  with `title-group__eyebrow`, `title-group__title`, `title-group__lead`).
+- **Button group or button row:** buttons that sit together (`button-group`). The
+  buttons keep Bricks' button styles and need no class of their own.
+- **Any other small group that belongs together**, such as a media object, an
+  icon with its text, a meta row, a statistic or a price with its label.
+
+**Reuse first, create when needed.** Before making a group, look through the
+global classes the site already has. When one exists for the same kind of thing
+(a group, a card, a nav item…), use its block, element and modifier names on the
+same parts. A different look is a new modifier on that block and a missing part is
+a new element of it, never a parallel block (a `hero-buttons` beside an existing
+`button-group`). Do not rewrite an existing class to suit one build: that changes
+every page using it. When nothing existing does the same job, create the group,
+named for what it is so it works anywhere (`title-group`, not `hero__heading-wrap`).
+
+**The surrounding section only places a group**, through its own element class on
+the same element (`hero__intro title-group`, `hero__actions button-group`); it
+never styles the group's insides. A heading or button standing alone needs no
+group. The names here are BEM: where the site's naming rules differ, name the
+groups by those rules. Leave what is already on a page as it is unless asked to
+change it.
+
+From plugin 1.5.23, `get-design-instructions` states this rule too
+(`sections.atomicGroups`).
+
 ## Rule 1: use Bricks' own abilities and skills first
 
 Bricks 2.4+ ships ~176 `bricks/…` abilities and its own skills. **Read
