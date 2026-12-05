@@ -1,6 +1,6 @@
 ---
 name: brxprod
-description: House standards for building and styling on a Bricks site running the Bricks Productivity plugin (BRXProd). Use when writing CSS or applying classes on such a site, identifying which token framework it uses, applying BRXProd rails/corner/utility classes, painting panels with the Surface classes or re-theming a site (e.g. to dark) through the Surface colours, setting brand or palette colours, regenerating the a11y text colours after a palette change, choosing a class category, finding Unsplash photos, working with the Style Guide page, deciding where JavaScript or PHP should live, installing, reading or fixing snippets, adding animation, GSAP or shader effects (see brxprod-gsap), or reading or changing the prompts the plugin's AI Completion uses (writing style, output language, global and page-specific instructions). Says what to delegate to Bricks' own abilities and what is genuinely this plugin's. For builder notes, use the brxprod-notes skill.
+description: House standards for building and styling on a Bricks site running the Bricks Productivity plugin (BRXProd). Use when writing CSS or applying classes on such a site, identifying which token framework it uses, applying BRXProd rails/corner/utility classes, painting panels with the Surface classes or re-theming a site (e.g. to dark) through the Surface colours, setting brand or palette colours, regenerating the a11y text colours after a palette change, choosing a class category, finding Unsplash photos, working with the Style Guide page, deciding where JavaScript or PHP should live, installing, reading or fixing snippets, adding animation, GSAP or shader effects (see brxprod-gsap), reading or writing the Site context the owner wrote for AI (the site's purpose, audience, tone and conventions), or reading or changing the prompts the plugin's deprecated AI Completion uses on older sites. Says what to delegate to Bricks' own abilities and what is genuinely this plugin's. For builder notes, use the brxprod-notes skill.
 ---
 
 # Working on a BRXProd site
@@ -22,6 +22,12 @@ systems. They are switched on per site and are **omitted entirely when the
 system they describe is not installed**, so their presence is itself the signal
 that the system is available here. Where one appears it is the authoritative
 account of that system; prefer it over anything below.
+
+**Then read the Site context: `brxprod/get-site-context`** (plugin 1.5.31+). It
+is what the owner wrote for AI about the site itself — what it is for, who it
+serves, its tone, services, pages and conventions — in Settings → AI Agent.
+`get-context` tells you whether one exists (`siteContext.written`). Follow it as
+guidance about the site; the person's own request still comes first. See Rule 7.
 
 **Those rules outrank this file.** This skill describes how BRXProd sites work
 in general; that ability describes how *this* site works, and the owner can
@@ -198,8 +204,9 @@ Reach for BRXProd abilities only for these:
 | `brxprod/get-diagnostics` | server / WP / plugin diagnostics for support |
 | `brxprod/set-brand-colors` | set or add palette colours, their shades and the a11y text colours in one call — see Rule 4 |
 | `brxprod/regenerate-a11y-colors` | recompute the `--brxp-a11y-*-text` variables after the site's colours change — see Rule 4 |
-| `brxprod/get-ai-prompts` | the prompts the plugin's AI Completion sends: writing style, output language, global and page-specific instructions — see Rule 7 |
-| `brxprod/update-global-ai-prompts`, `update-page-ai-prompt` | change those prompts — see Rule 7 |
+| `brxprod/get-site-context` | the Site context the owner wrote for AI: purpose, audience, tone, conventions — **read it before building**, see Rule 7 |
+| `brxprod/set-site-context` | write it, or add to it — see Rule 7 |
+| `brxprod/get-ai-prompts`, `update-global-ai-prompts`, `update-page-ai-prompt` | the prompts of the deprecated AI Completion, **only on sites that still run it** — see Rule 7 |
 | `brxprod/get-surfaces` | the six Surface colour sets, whether their text and links reach 4.5:1, and each Theme Style's page colours — see Rule 4 |
 | `brxprod/set-surfaces` | re-point a Surface's background, text, link or link-hover colour site-wide — see Rule 4 |
 | `brxprod/find-unsplash-photo`, `import-unsplash-photo` | a photo from Unsplash when the media library has nothing suitable — see Rule 9 |
@@ -218,12 +225,14 @@ identical from outside. `get-context` reports the group state: anything
 it lists under `abilityGroups.unavailable` is off, and it names the switch. Tell
 the user which one to turn on; do not work around it, and do not report a fault.
 An ability your plugin version predates is also simply absent: `set-brand-colors`,
-`get-snippet` and `update-snippet` arrived in 1.5.13.
+`get-snippet` and `update-snippet` arrived in 1.5.13; `get-site-context` and
+`set-site-context` in 1.5.31. The AI Completion prompt abilities are absent on
+sites installed after AI Completion was deprecated, and no switch brings them back.
 
 | switch | what it allows |
 |---|---|
 | **Install code snippets**, **Create code snippets** | `install-snippet`; `create-snippet`, `get-snippet`, `update-snippet` — they put runnable code on the site |
-| **Edit AI prompts** | the two prompt writes — they change what every AI completion is told |
+| **Edit Site context** (**Edit AI prompts and Site context** on older sites) | `set-site-context`, plus the two prompt writes where AI Completion still runs — they change what every AI working on the site is told |
 | **Edit Surfaces** | `set-surfaces` — it repaints every element using a Surface |
 | **Unsplash photos** | the two photo abilities — they also need an Unsplash key in the Bricks settings |
 | **Effects** | every GSAP and shader ability — they publish JavaScript and change pages |
@@ -500,13 +509,34 @@ marker fence in the user's field and splicing that fence is done in exactly one
 place, so nothing else can drift from it and clobber somebody's script. Read
 them with `brxprod/get-site-js`; to change them, hand the code over.
 
-## Rule 7: the AI Completion prompts
+## Rule 7: the Site context, and the AI Completion prompts
 
-The plugin's AI Completion (content generated inside Bricks' inputs) sends the
-site's own prompts with every request: **Global Instructions**, then the
-**Page-Specific Instructions** of the page being edited, then the **Writing
-Style** and **Output Language**. These are the site owner's voice and audience
-for generated copy — read them before writing copy for the site yourself, too.
+**The Site context** is the owner's brief for every AI that works on the site:
+what the site is for, its audience, tone, services, pages and conventions, in
+Markdown, up to 40,000 characters. They write it in Settings → AI Agent → Site
+context. The plugin's AI chat in the builder sends it with every request; you
+read it with an ability.
+
+- **`brxprod/get-site-context`** returns `context` (the text), `length` and
+  `limit`. It is in the reads group. An empty `context` means the owner has not
+  written one: ask about the site when the work needs it.
+- **`brxprod/set-site-context`** writes it: `context`, and `append: true` to add
+  after what is there instead of replacing it. **Without `append` it replaces
+  the whole text**, so read it first and keep what the owner wrote unless they
+  asked to change it. Show the person the text and get their agreement before
+  writing. It needs `manage_options` and the **Edit Site context** switch, refuses
+  text over the limit, and returns the `previous` text so a mistake can be put
+  back. Use it to turn a brief, a `PROJECT_BRIEF.md` or an interview with the
+  owner into the site's context.
+
+Plugin 1.5.31 and later.
+
+**The AI Completion prompts (older sites only).** AI Completion (content generated
+inside Bricks' inputs) is deprecated. Sites that had it before keep it; sites
+installed since never get it, and on those these three abilities do not exist —
+do not report them as missing. Where they exist, AI Completion sends **Global
+Instructions**, then the **Page-Specific Instructions** of the page being edited,
+then the **Writing Style** and **Output Language** with every request.
 
 - **`brxprod/get-ai-prompts`** returns the global three, the allowed style and
   language values (`choices`), and — with `postId` — that page's instructions.
@@ -522,18 +552,20 @@ for generated copy — read them before writing copy for the site yourself, too.
   permission to edit that page, and leaves the page's other AI context (URLs and
   documents) as it is.
 
-The two writes are the **Edit AI prompts** group, off by default.
+The two writes share the Site context's switch (shown there as **Edit AI prompts
+and Site context**), off by default.
 
 **Providers are not yours to touch.** No ability reads or writes the AI
-providers, models or API keys. Every response carries `aiProviders.ready`, and
-when it is false a `notice` saying what needs enabling — a Pro licence, the AI
-Providers switch, an enabled provider with an API key. **Pass that notice on to
-the user** when you change a prompt: the write did succeed, but it will have no
-effect on completions until the providers are set up, which they do in the
+providers, models or API keys. Every prompt response carries `aiProviders.ready`,
+and when it is false a `notice` saying what needs enabling — a Pro licence, the
+AI Providers switch, an enabled provider with an API key. **Pass that notice on
+to the user** when you change a prompt: the write did succeed, but it will have
+no effect on completions until the providers are set up, which they do in the
 builder. It is not an error and does not block anything.
 
-Plugin 1.3.5 and later. Before that, Writing Style and Output Language were
-per user, so an older site may show different values to different accounts.
+Writing Style and Output Language are site-wide from plugin 1.3.5; before that
+they were per user, so an older site may show different values to different
+accounts.
 
 ## Rule 8: say what you did not verify
 
