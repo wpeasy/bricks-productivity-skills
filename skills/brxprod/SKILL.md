@@ -210,6 +210,7 @@ Reach for BRXProd abilities only for these:
 | `brxprod/set-brand-colors` | set or add palette colours, their shades and the a11y text colours in one call — see Rule 4 |
 | `brxprod/set-fonts` | set the heading and body fonts in one call: checks the names against Google Fonts and the site's Custom Fonts, then writes the site-wide Theme Style — see Rule 10 |
 | `brxprod/set-post-status` | publish a page or template that is a WordPress draft, or take one back to draft (`bricks/publish-draft` is only for Bricks' own drafts) — see Rule 10 |
+| `brxprod/set-editor-mode` | make an existing page render with Bricks or with the WordPress editor's content (`bricks/` has no ability for it). Nothing is deleted; it warns when the page would now show nothing. Only when asked |
 | `brxprod/regenerate-a11y-colors` | recompute the `--brxp-a11y-*-text` variables after the site's colours change — see Rule 4 |
 | `brxprod/get-site-context` | the Site context the owner wrote for AI: purpose, audience, tone, conventions — **read it before building**, see Rule 7 |
 | `brxprod/set-site-context` | write it, or add to it — see Rule 7 |
@@ -238,16 +239,13 @@ sites installed after AI Completion was deprecated, and no switch brings them ba
 
 | switch | what it allows |
 |---|---|
-| **Install code snippets**, **Create code snippets** | `install-snippet`; `create-snippet`, `get-snippet`, `update-snippet` — they put runnable code on the site |
-| **Edit Site context** (**Edit AI prompts and Site context** on older sites) | `set-site-context`, plus the two prompt writes where AI Completion still runs — they change what every AI working on the site is told |
-| **Edit Surfaces** | `set-surfaces` — it repaints every element using a Surface |
-| **Unsplash photos** | the two photo abilities — they also need an Unsplash key in the Bricks settings |
-| **Effects** | every GSAP and shader ability — they publish JavaScript and change pages |
+| **Code snippets** | `create-snippet`, `get-snippet`, `update-snippet` (code you wrote, saved as a draft) and `install-snippet` (one the plugin ships) — they put runnable code on the site |
+| **Edit site content** | `set-site-context` (plus the two prompt writes where AI Completion still runs), `set-class-css`, `set-surfaces`, the two Unsplash photo abilities (they also need an Unsplash key in the Bricks settings), every GSAP and shader ability, and `set-editor-mode` — everything you change about how the site reads and looks |
 
-Installing something the plugin vetted and storing something you just wrote are
-not the same risk, so they are **separate switches**. Notes and client feedback
-have their own switches and are additionally Pro, so on a free licence the switch
-cannot help.
+Both are off by default. Notes and client feedback have their own switches and are
+additionally Pro, so on a free licence the switch cannot help. Running PHP or WP-CLI is
+not a switch at all: the owner adds one line to `wp-config.php`, and `get-context` says
+so when `execute-php` is missing. Every call to it waits for a person to approve it.
 
 There is no general BRXProd ability that writes page content. That is not an
 oversight; use Bricks'. The one deliberate exception is the effects set (GSAP and
@@ -255,7 +253,7 @@ shaders), which puts what an effect needs on an element: Bricks cannot know that
 those abilities check it. See the `brxprod-gsap` skill.
 
 **Effects are a separate skill** — `brxprod-gsap`. Fifteen abilities sit behind the
-**Effects** switch: nine for GSAP animation and six for shaders and the combined list.
+**Edit site content** switch: nine for GSAP animation and six for shaders and the combined list.
 Use them for any animation or animated background: never write GSAP by hand.
 
 **Builder notes are a separate skill** — `brxprod-notes`. Six more abilities sit
