@@ -43,6 +43,7 @@ assume which applies.
 | [`brxprod-gsap`](skills/brxprod-gsap/SKILL.md) | the plugin's effects — GSAP animation and shader backgrounds: finding, installing, applying, tuning, updating and removing them |
 | [`brxprod-notes`](skills/brxprod-notes/SKILL.md) | builder notes — reading, adding, editing, ticking off and deleting them at site, page, element or personal scope, and managing note groups |
 | [`brxprod-feedback`](skills/brxprod-feedback/SKILL.md) | the client-feedback desk — triaging what clients left on the live site: status, assignment, replies (client-visible or internal), draft sharing and page approval, review rounds, contributors and invites |
+| [`brxprod-accessibility`](skills/brxprod-accessibility/SKILL.md) | auditing a page's accessibility with `brxprod/audit-accessibility` and its browser probe, fixing what it finds, and reporting honestly about what was not tested |
 
 **Why four and not one.** Effects, notes and client feedback are the parts of this
 plugin that Bricks has no equivalent for, so they need none of the "defer to

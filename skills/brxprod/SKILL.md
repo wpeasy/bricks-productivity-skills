@@ -219,6 +219,8 @@ Reach for BRXProd abilities only for these:
 | `brxprod/set-surfaces` | re-point a Surface's background, text, link or link-hover colour site-wide — see Rule 4 |
 | `brxprod/find-unsplash-photo`, `import-unsplash-photo` | a photo from Unsplash when the media library has nothing suitable — see Rule 9 |
 | `brxprod/list-effects` and the effect abilities | GSAP animation and shader backgrounds — see the `brxprod-gsap` skill |
+| `brxprod/audit-accessibility` | check one page for accessibility problems (rendered HTML, Bricks settings, effects, Surfaces) and get a browser probe for contrast, focus and motion. Read-only — see the `brxprod-accessibility` skill |
+| `brxprod/sync-gsap-theme-tokens` | point the effects' `--gsap-*` colour tokens at the site palette (only those still holding the generic default) — see the `brxprod-gsap` skill |
 
 Each group is behind its own switch in **Settings → AI Settings → WordPress
 Abilities** (plugin versions before 1.5.9 call the tab **AI Tools**). All are off

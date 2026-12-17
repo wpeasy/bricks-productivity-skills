@@ -80,6 +80,8 @@ apply-gsap-effect { postId, elementId, id: "BOX-16", options: { "data-box-16-tri
   lists for that effect (not deprecated, not a child marker). Types and `choices` are enforced. An
   empty string or `null` removes the attribute so the effect default applies again. Write only
   what the user asked to change.
+- **Make the effects follow the site's palette first.** The `--gsap-*` theme tokens ship as generic light-theme colours (a blue accent, a white surface). Once the palette is settled, call `brxprod/sync-gsap-theme-tokens`: it points every token still holding that default at the site's colours and leaves any the owner changed. Do it before overriding colours effect by effect.
+- **Read `accessibility` in the `apply-gsap-effect` result.** It says whether the effect moves on its own, how it can be paused, whether it follows the pointer or changes text, and gives notes to act on or pass to the person. It is read from the effect's definition, not tested.
 - **Styling is not an option.** Colours, sizes and radii are CSS variables (`--gsap-<id>-…`) on the
   effect's class `brxp-fx-<id>`, with site-wide `--gsap-*` theme tokens as the fallback. Edit the class's
   variables with Bricks' own abilities; never restyle by editing the snippet.
