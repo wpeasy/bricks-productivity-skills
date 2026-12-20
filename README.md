@@ -46,6 +46,7 @@ assume which applies.
 | [`brxprod-accessibility`](skills/brxprod-accessibility/SKILL.md) | auditing a page's accessibility with `brxprod/audit-accessibility` and its browser probe, fixing what it finds, and reporting honestly about what was not tested |
 | [`brxprod-roles`](skills/brxprod-roles/SKILL.md) | giving a WordPress role (default Editor, never Subscriber) safe Bricks builder access: a "Builder (no deleting)" level that can build and edit pages but not delete or change shared classes, templates, components or the design system; it then asks whether the role should also use BRXProd |
 | [`brxprod-access`](skills/brxprod-access/SKILL.md) | BRXProd's own Access switch: checking whether a role or person may use the plugin, and switching it on or off for everyone, a role or one person, previewing first and applying with a single-use confirm token |
+| [`brxprod-site-icon`](skills/brxprod-site-icon/SKILL.md) | setting the WordPress Site Icon (the favicon), which Bricks cannot do: turning a logo mark into the square PNG WordPress needs, uploading it, and setting it with `brxprod/set-site-icon` |
 
 **Why four and not one.** Effects, notes and client feedback are the parts of this
 plugin that Bricks has no equivalent for, so they need none of the "defer to
