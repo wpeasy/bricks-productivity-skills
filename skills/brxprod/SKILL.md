@@ -401,7 +401,10 @@ change, not a site change.
 of `{name, value, shades}`: `primary`, `secondary` or a new name that says what it is
 (`french-red`). Each existing colour is updated and the shades it has are rebuilt
 (`shades: true` adds them to a colour with none), a missing one is created, and the
-a11y text variables are recalculated. No palette lookup is needed first. It needs
+a11y text variables are recalculated. **A new colour is always created as `--brxp-<name>`**
+(`french-red` becomes `--brxp-french-red`): write the name without the prefix. The Style Guide
+and the `--brxp-a11y-<name>-text` variables only find colours with that prefix, so never create
+a brand colour any other way (not with `bricks/create-color` either), or it is missing from both. No palette lookup is needed first. It needs
 `manage_options` and changes the colour everywhere it is used, so do it when the
 user asked for those colours. Doing the same with Bricks' colour abilities one at a
 time costs many more calls. After it, do not call `regenerate-a11y-colors` as well.
