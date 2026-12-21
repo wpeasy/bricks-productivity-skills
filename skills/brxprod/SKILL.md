@@ -42,7 +42,10 @@ wins.
 **Two starting sets ship, and they are opposites**, so read rather than assume:
 
 - **Code** — styling stays in CSS and never in Bricks' style controls; BEM
-  names; container queries rather than `@media`.
+  names; container queries rather than `@media`. **The one exception is
+  `@media (prefers-reduced-motion: no-preference)`** around your own non-essential
+  transforms and transitions: there is no container-query equivalent for a user
+  preference (the site's Motion rules say the same).
 - **Visual** — everything must land in Bricks' own controls; short `ai-`
   prefixed class names; Bricks' breakpoints, never container queries.
 
@@ -163,6 +166,22 @@ change it.
 ## Bricks pages and content items are different
 
 A **Bricks page** is an item designed in the builder; its post type is ticked under Bricks → Settings → General → Post types. A **content item** is an entry of a custom post type (a project, a team member, a testimonial) that is filled in and shown by a Single template or a query loop. `bricks/create-post` only makes the first kind, and when it refuses a type its error tells you to enable the type in Bricks. **Never do that to get past the error:** it makes every entry buildable and its admin-bar button opens an empty item in the builder instead of the template. Enabling a post type is the person's decision. For content items use `brxprod/get-content-types` (read `bricksManaged`), `brxprod/save-term` and `brxprod/save-content-item`; the `brxprod-wordpress` skill has the steps.
+
+## Galleries, filters and sliders
+
+- **Loop over a gallery field.** An array loop over the field returns nothing. Query **attachments** instead: `post_status` `inherit`, `post__in` set to the field's dynamic-data tag with the `:value` modifier, and use `{post_id}` as the image's dynamic data. Test it on the page before building on it.
+- **Query Filters on a custom field.** Each filter needs `filterQueryId` set to the loop element's id (see `bricks:bricks-query-filters`). Give that element a **fixed six-character id** so the filter keeps pointing at it.
+- **Sliders.** Bricks' slider (Splide) measures slide positions, so **never transform the slides themselves** (it breaks the positions). Put any positioning effect on an element inside the slide. Splide's `breakpoints` option is **viewport-based, not container-based**: do not expect it to follow a container.
+
+## Fonts, Surfaces and global settings
+
+- **A second or mono font is a variable, not a family name.** Add a Bricks global variable per extra family (`--brxp-font-display`, `--brxp-font-mono`, set to the installed Custom Font's family and its fallbacks) and use `var(--brxp-font-mono)` in class CSS, so a font change is one edit and class CSS never holds a raw family name. Heading and body fonts stay with `brxprod/set-fonts`.
+- **Surface values are tokens, never literal hex.** Re-point a Surface at palette variables with `brxprod/set-surfaces`. A one-off colour the palette does not have is added first as a `brxp-<name>` palette colour (`brxprod/set-brand-colors`), then pointed at.
+- **Global Bricks settings** (post types, reading settings, the front page, custom authentication pages) change **only when asked**. Name the setting and the reason before you change it, and list every global settings change in your final report.
+
+## Approval prompts
+
+Many abilities ask the person to approve **every call**: deletes, code, uploads, snippets, global and reading settings, and other plugins' writes (for example create a post type, create a field group, set page elements, upload media, update a field value). Say so up front, **batch the work** so the prompts come in as few runs as possible, and warn the person before a long run: "This needs about N approvals." Never work round an approval by another route.
 
 ## Rule 1: use Bricks' own abilities and skills first
 

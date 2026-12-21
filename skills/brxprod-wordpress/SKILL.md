@@ -57,6 +57,10 @@ Call `get-content-types`, find the type, and read `bricksManaged`:
 - **false: a content item.** Entries are filled in (title, text, image, fields) and shown by a Single template or a query loop. Use `save-content-item`. This is what projects, team members and testimonials usually are.
 - **Not sure** (the plan or the person has not said)? Ask: "Is each one designed on its own page in Bricks, or filled in and shown by a template?" If they want each designed on its own, **they** decide whether to enable the type in Bricks; say what changes (the builder button opens each entry) and let them do it or say yes.
 
+### A new custom post type and its fields
+
+Register the post type and its fields with the **Meta Box abilities** when the site has them (`ability_find` "meta box"; read each with `ability_info`). Use a **field** for a value that belongs to one item, and a **taxonomy** when items are grouped or filtered (create its terms with `save-term`). A Single template for the type needs a `postType` condition. **After adding a post type, call `brxprod/flush-permalinks`**, or every item shows "not found". Never tick the type under Bricks → Settings → General → Post types to create posts.
+
 ### Creating content items
 
 1. `get-content-types`: confirm the type, its `supports` (an image needs `thumbnail`), its `taxonomies` and its `customFields`.

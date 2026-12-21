@@ -52,6 +52,13 @@ All of them need the same permissions as the builder's GSAP Effects window (`unf
 `install_plugins`, Bricks create-global-classes and code execution), and the element ones also
 need to be allowed to edit that post with Bricks.
 
+## Things that go wrong, and what to do
+
+- **T-04 Masked Line Reveal clips the tails of letters** (g, y, j) because the theme trims text with `text-box`. Set `text-box: normal` on those headings (in their class CSS) after applying the effect.
+- **SCR-13 Infinite Marquee needs two global classes with exactly these names:** `marquee-wrapper` on the parent and `marquee-item` on each item. Create them and apply them before the effect.
+- **There is no effect for an image accordion.** Hand-written GSAP is never allowed, so build it with Bricks' nestable Accordion and CSS (class CSS with `brxprod/set-class-css`), and say so.
+- **Sliders:** an effect must not transform the slides of a Bricks slider (it measures their positions). Put it on an element inside the slide.
+
 ## Choosing an effect
 
 1. `get-gsap-effects` with a `category` (`buttons`, `text`, `media`, `svg`, `boxes`,
