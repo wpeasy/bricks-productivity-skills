@@ -1,6 +1,6 @@
 ---
 name: brxprod-wordpress
-description: WordPress-level operations on a site running the Bricks Productivity plugin (BRXProd) that neither Bricks nor WordPress's own abilities can do. Today that is permalinks: flush the rewrite rules when a new page, template, post type or taxonomy gives a 404, read the permalink structure, and set it (post-name). Use when a new page or template 404s, "flush permalinks", "refresh permalinks", pretty URLs or ?p=123 addresses, or setting the permalink structure. For the favicon use brxprod-site-icon.
+description: WordPress-level operations on a site running the Bricks Productivity plugin (BRXProd) that neither Bricks nor WordPress's own abilities can do. Permalinks (flush the rewrite rules when a new page, template, post type or taxonomy gives a 404; read and set the structure) and content items (create and edit entries of a custom post type such as project, team member or testimonial, with categories, featured image and custom fields, without enabling the type in Bricks). Use when a new page 404s, "flush permalinks", when asked to add projects, team members, testimonials or posts, or when bricks/create-post says a post type is not enabled for Bricks. For the favicon use brxprod-site-icon.
 ---
 
 # BRXProd: WordPress operations Bricks cannot do
@@ -37,6 +37,37 @@ A flush changes no address, so it needs no approval. Do not flush "just in case"
 - It returns the previous structure. Put it back if asked.
 - Refuse nothing silently: a structure without `%postname%` or `%post_id%`, with an unknown tag, or not starting with `/` is refused with the reason; fix the input, do not work round it.
 - Check afterwards: load a page on the front end and report the new address.
+
+## Content items: custom post types that Bricks does not build
+
+`bricks/create-post` only creates posts of the types ticked under **Bricks → Settings → General → Post types**, and its error says to enable the type there. **Do not.** Enabling a type makes every entry buildable: each entry's admin-bar button then opens an empty item in the builder instead of the Single template that actually lays it out. That is a site-wide decision, never a way past a tool error.
+
+| Ability | What it does | Group |
+|---|---|---|
+| `brxprod/get-content-types` | Every post type an item can be saved as: **`bricksManaged`**, what it supports, its taxonomies, its registered custom fields | Read-only tools |
+| `brxprod/get-content-item` | One item's fields, before you change it | Read-only tools |
+| `brxprod/save-term` | Create or update a category, tag or any term (an existing name is returned, not duplicated) | **Edit site content** |
+| `brxprod/save-content-item` | Create or update one item: title, slug, status, content, excerpt, parent, menuOrder, featuredImage, terms, meta | **Edit site content** |
+
+### Which one is it?
+
+Call `get-content-types`, find the type, and read `bricksManaged`:
+
+- **true: a Bricks page.** Each item is designed in the builder. Use `bricks/create-post` and the Bricks element abilities.
+- **false: a content item.** Entries are filled in (title, text, image, fields) and shown by a Single template or a query loop. Use `save-content-item`. This is what projects, team members and testimonials usually are.
+- **Not sure** (the plan or the person has not said)? Ask: "Is each one designed on its own page in Bricks, or filled in and shown by a template?" If they want each designed on its own, **they** decide whether to enable the type in Bricks; say what changes (the builder button opens each entry) and let them do it or say yes.
+
+### Creating content items
+
+1. `get-content-types`: confirm the type, its `supports` (an image needs `thumbnail`), its `taxonomies` and its `customFields`.
+2. Terms first if you need them: `save-term` (or send `createTerms: true` with the item).
+3. Images: find or import them first (`bricks/find-media`, `bricks/upload-media`, `brxprod/import-unsplash-photo`) and use the attachment id as `featuredImage`.
+4. `save-content-item` with `postType` and the fields. **Create as `draft` unless the person asked for them live**; publish only when told to. One call per item; the answer gives the permalink.
+5. Check: load one on the front end (or `get-content-item`) and say what you saw. If its address 404s, `flush-permalinks`.
+6. Custom fields: only the keys the type registers (see `customFields`), or plain non-protected keys the person named. Keys that start with `_` and anything Bricks owns are refused: a Bricks layout is edited with the Bricks abilities, never through meta.
+7. Say what you made, in what status, and which template or query loop will show it. If there is none, say that nothing displays them yet.
+
+An update changes only the fields you send and returns the previous values, so a change can be put back. Read the item with `get-content-item` first.
 
 ## If an operation is not here
 

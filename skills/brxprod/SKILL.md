@@ -160,6 +160,10 @@ change it.
 (`sections.atomicGroups`), and from 1.5.24 the three sections above it
 (`sections.components`, `sections.finishing`, `sections.codeElements`).
 
+## Bricks pages and content items are different
+
+A **Bricks page** is an item designed in the builder; its post type is ticked under Bricks → Settings → General → Post types. A **content item** is an entry of a custom post type (a project, a team member, a testimonial) that is filled in and shown by a Single template or a query loop. `bricks/create-post` only makes the first kind, and when it refuses a type its error tells you to enable the type in Bricks. **Never do that to get past the error:** it makes every entry buildable and its admin-bar button opens an empty item in the builder instead of the template. Enabling a post type is the person's decision. For content items use `brxprod/get-content-types` (read `bricksManaged`), `brxprod/save-term` and `brxprod/save-content-item`; the `brxprod-wordpress` skill has the steps.
+
 ## Rule 1: use Bricks' own abilities and skills first
 
 Bricks 2.4+ ships ~176 `bricks/…` abilities and its own skills. **Read
