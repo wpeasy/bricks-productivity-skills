@@ -175,6 +175,7 @@ A **Bricks page** is an item designed in the builder; its post type is ticked un
 
 ## Fonts, Surfaces and global settings
 
+- **Set the font weight and style explicitly, everywhere. Never rely on Bricks' defaults.** Bricks preloads a font only for the weights and styles it can SEE in the settings. When a typography setting names a font family but no weight, Bricks does not know which file to preload, **even with font preloading switched on** (Bricks → Settings → Performance), and the font loads late or flashes. So every typography setting you write carries `font-family` **and** `font-weight` **and** `font-style`: the Theme Style (body, headings, h1 to h6), buttons, labels, links, form fields, and any element or class that sets a font. Want italic? Set `italic`. Want 600? Set `600`, never "whatever the default is". Use only weights and styles the installed font actually has. After writing, read the Theme Style and the element back and confirm the weight is there.
 - **A second or mono font is a variable, not a family name.** Add a Bricks global variable per extra family (`--brxp-font-display`, `--brxp-font-mono`, set to the installed Custom Font's family and its fallbacks) and use `var(--brxp-font-mono)` in class CSS, so a font change is one edit and class CSS never holds a raw family name. Heading and body fonts stay with `brxprod/set-fonts`.
 - **Surface values are tokens, never literal hex.** Re-point a Surface at palette variables with `brxprod/set-surfaces`. A one-off colour the palette does not have is added first as a `brxp-<name>` palette colour (`brxprod/set-brand-colors`), then pointed at.
 - **Global Bricks settings** (post types, reading settings, the front page, custom authentication pages) change **only when asked**. Name the setting and the reason before you change it, and list every global settings change in your final report.
@@ -645,7 +646,8 @@ points agents most often get wrong.
 - **One call each.** Palette colours: `brxprod/set-brand-colors` (a dark
   `surface` colour makes Surfaces 1–3 dark). Fonts: `brxprod/set-fonts`, with no
   theme-style, schema or font-list lookups first; on an unknown name use a close
-  match it returns.
+  match it returns. **Always send `weight` (and `style`) for the heading and the
+  body font:** omitting them leaves Bricks without a weight to preload.
 - **A graphic you draw** (a made-up logo, icon or mark) never goes in the SVG
   element's Code source: Bricks shows that as unsigned until a person signs it.
   Upload it with `bricks/upload-custom-icon` into a custom icon set
